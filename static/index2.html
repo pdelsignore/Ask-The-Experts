@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask The Experts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f5f3ee;
+  --bg-input:#ffffff;
+  --text:#2d2a26;
+  --text-muted:#9b9689;
+  --text-light:#b5b0a6;
+  --accent:#c47b5a;
+  --accent-light:#d4967a;
+  --accent-bg:rgba(196,123,90,.1);
+  --border:#e2dfd8;
+  --border-input:#dddad3;
+  --serif:'Lora',Georgia,serif;
+  --sans:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.page{
+  width:100%;
+  max-width:680px;
+  padding:0 24px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.hero{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:192px;
+  padding-bottom:32px;
+  transition:padding .4s ease;
+}
+.hero.compact{
+  padding-top:48px;
+  padding-bottom:24px;
+}
+
+.flower{
+  width:48px;
+  height:48px;
+  margin-bottom:24px;
+  color:var(--accent);
+  opacity:.85;
+}
+
+.greeting{
+  font-family:var(--serif);
+  font-size:clamp(1.7rem,4vw,2.2rem);
+  font-weight:400;
+  color:var(--text);
+  text-align:center;
+  line-height:1.3;
+  margin-bottom:0;
+}
+.greeting strong{
+  font-weight:600;
+  position:relative;
+  display:inline-block;
+}
+.subtitle{
+  margin-top:14px;
+  font-size:.82rem;
+  color:var(--text-muted);
+  text-align:center;
+  line-height:1.6;
+  max-width:480px;
+  font-weight:400;
+}
+.sourced{
+  margin-top:6px;
+  font-size:.75rem;
+  color:var(--text-light);
+  text-align:center;
+  font-style:italic;
+  font-family:var(--serif);
+}
+.greeting strong::after{
+  content:'';
+  position:absolute;
+  left:-2px;right:-2px;
+  bottom:-3px;
+  height:2px;
+  background:var(--accent);
+  border-radius:2px;
+  opacity:.6;
+}
+
+.search-area{
+  width:100%;
+  margin-top:36px;
+}
+.input-wrap{
+  width:100%;
+  background:var(--bg-input);
+  border:1px solid var(--border-input);
+  border-radius:18px;
+  padding:4px;
+  transition:border-color .25s,box-shadow .25s;
+  position:relative;
+}
+.input-wrap:focus-within{
+  border-color:#c9c4bb;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);
+}
+.input-top{
+  display:flex;
+  align-items:flex-start;
+}
+.search-input{
+  flex:1;
+  padding:14px 16px 10px 18px;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:.95rem;
+  font-weight:400;
+  resize:none;
+  min-height:48px;
+  max-height:160px;
+  line-height:1.5;
+}
+.search-input::placeholder{color:var(--text-light)}
+.input-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 6px 6px 12px;
+}
+.input-hint{
+  font-size:.72rem;
+  color:var(--text-light);
+  font-weight:400;
+}
+.send-btn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:var(--accent);
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .2s,transform .15s,opacity .2s;
+  flex-shrink:0;
+}
+.send-btn:hover{background:var(--accent-light);transform:scale(1.05)}
+.send-btn:active{transform:scale(.97)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.send-btn svg{width:16px;height:16px;color:#fff}
+
+.disclaimer{
+  text-align:center;
+  margin-top:14px;
+  font-size:.72rem;
+  color:var(--text-light);
+  font-weight:400;
+}
+
+.hint-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:34px;
+  min-height:38px;
+}
+.hint-row .pill{
+  display:inline-flex;
+  align-items:center;
+  padding:7px 16px;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:24px;
+  font-family:var(--sans);
+  font-size:.8rem;
+  font-weight:400;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:border-color .2s, color .2s, background .2s, opacity .5s, transform .5s;
+  opacity:0;
+  transform:translateY(6px);
+}
+.hint-row .pill.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+.hint-row .pill.fading{
+  opacity:0;
+  transform:translateY(-6px);
+}
+.hint-row .pill:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:var(--accent-bg);
+}
+
+.loading{
+  display:none;
+  width:100%;
+  text-align:center;
+  padding:48px 0;
+}
+.loading.active{display:block}
+.loading-dots{display:inline-flex;gap:5px;align-items:center}
+.loading-dots span{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--accent);
+  animation:fade 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2){animation-delay:.15s}
+.loading-dots span:nth-child(3){animation-delay:.3s}
+@keyframes fade{
+  0%,100%{opacity:.2;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1)}
+}
+.loading-text{
+  margin-top:12px;
+  font-size:.82rem;
+  color:var(--text-light);
+}
+
+.error{display:none;width:100%;text-align:center;padding:36px 0}
+.error.active{display:block}
+.error-msg{color:#c25b4e;font-size:.85rem;margin-bottom:14px}
+
+.result{
+  display:none;
+  width:100%;
+  animation:appear .45s ease;
+}
+.result.active{display:block}
+@keyframes appear{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.answer-card{
+  background:var(--bg-input);
+  border:1px solid var(--border-input);
+  border-radius:18px;
+  padding:28px 28px 24px;
+  margin-bottom:20px;
+}
+.answer-label{
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--accent);
+  font-weight:500;
+  margin-bottom:14px;
+}
+.answer-body{
+  font-size:.92rem;
+  line-height:1.82;
+  color:var(--text);
+  font-weight:400;
+}
+.answer-body strong{font-weight:600;color:var(--accent)}
+.answer-body em{font-style:italic;font-family:var(--serif)}
+.answer-body p{margin-bottom:12px}
+.answer-body ul,.answer-body ol{margin:10px 0 12px 18px}
+.answer-body li{margin-bottom:5px}
+.answer-body blockquote{
+  border-left:2px solid var(--accent);
+  padding:8px 14px;
+  margin:14px 0;
+  background:var(--accent-bg);
+  border-radius:0 10px 10px 0;
+  font-style:italic;
+  font-family:var(--serif);
+  color:#6b6560;
+}
+
+.experts-label{
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--accent);
+  font-weight:500;
+  margin-bottom:12px;
+  padding-left:4px;
+}
+.expert-cards{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.expert-card{
+  background:var(--bg-input);
+  border:1px solid var(--border-input);
+  border-radius:14px;
+  padding:18px 22px;
+  transition:border-color .2s,box-shadow .2s;
+  animation:appear .45s ease backwards;
+}
+.expert-card:nth-child(1){animation-delay:.06s}
+.expert-card:nth-child(2){animation-delay:.12s}
+.expert-card:nth-child(3){animation-delay:.18s}
+.expert-card:nth-child(4){animation-delay:.24s}
+.expert-card:nth-child(5){animation-delay:.3s}
+.expert-card:hover{
+  border-color:var(--accent);
+  box-shadow:0 2px 10px rgba(196,123,90,.1);
+}
+.expert-name{
+  font-family:var(--serif);
+  font-size:.95rem;
+  font-weight:500;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.expert-quote{
+  font-size:.82rem;
+  color:var(--text-muted);
+  line-height:1.6;
+  font-style:italic;
+  font-family:var(--serif);
+}
+.expert-ts{
+  margin-top:6px;
+  font-size:.68rem;
+  color:var(--text-light);
+}
+
+.new-question{
+  text-align:center;
+  margin-bottom:48px;
+}
+.new-question button{
+  padding:9px 24px;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:24px;
+  font-family:var(--sans);
+  font-size:.8rem;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all .2s;
+}
+.new-question button:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:var(--accent-bg);
+}
+
+@media(max-width:600px){
+  .hero{padding-top:12vh}
+  .hero.compact{padding-top:32px}
+  .answer-card{padding:20px 18px}
+  .expert-card{padding:14px 16px}
+  .pills{gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero" id="hero">
+    <svg class="flower" viewBox="0 0 48 48" fill="none">
+      <g transform="translate(24,24)">
+        <ellipse rx="5" ry="12" fill="currentColor" opacity=".75" transform="rotate(0)"/>
+        <ellipse rx="5" ry="12" fill="currentColor" opacity=".75" transform="rotate(45)"/>
+        <ellipse rx="5" ry="12" fill="currentColor" opacity=".75" transform="rotate(90)"/>
+        <ellipse rx="5" ry="12" fill="currentColor" opacity=".75" transform="rotate(135)"/>
+        <circle r="4" fill="currentColor" opacity=".9"/>
+      </g>
+    </svg>
+    <div class="greeting">Ask The <strong>Experts</strong></div>
+    <p class="subtitle">High-profile experts, founders, and leaders primarily from the technology and startup industry, with a focus on product management, growth, and career development.</p>
+    <p class="sourced">Sourced by Lenny's Podcast</p>
+  </div>
+
+  <div class="search-area" id="searchArea">
+    <div class="input-wrap">
+      <div class="input-top">
+        <textarea class="search-input" id="questionInput" placeholder="Ask a question..." rows="1"></textarea>
+      </div>
+      <div class="input-bottom">
+        <span class="input-hint">300+ expert interviews</span>
+        <button class="send-btn" id="askBtn" onclick="askQuestion()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hint-row" id="hintRow"></div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <div class="loading-text">Consulting the experts...</div>
+  </div>
+
+  <div class="error" id="error">
+    <div class="error-msg" id="errorMsg"></div>
+    <button class="pill" onclick="reset()">Try again</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="answer-card">
+      <div class="answer-label">Expert Answer</div>
+      <div class="answer-body" id="answerBody"></div>
+    </div>
+    <div id="expertsSection">
+      <div class="experts-label">Sources</div>
+      <div class="expert-cards" id="expertCards"></div>
+    </div>
+    <div class="new-question">
+      <button onclick="reset()">Ask another question</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('questionInput');
+const hero = document.getElementById('hero');
+
+input.addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+});
+input.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey){e.preventDefault();askQuestion();}
+});
+
+const allQuestions = [
+  'How should I prioritize features?',
+  'What makes a great product manager?',
+  'How do you find product-market fit?',
+  'What\'s the best way to run experiments?',
+  'How do I grow as a product leader?',
+  'What\'s the secret to a great pricing strategy?',
+  'How do you build a strong product culture?',
+  'When should you pivot vs persevere?',
+  'How do top PMs make decisions with incomplete data?',
+];
+const hintRow = document.getElementById('hintRow');
+let groupIdx = 0;
+let hintTimer = null;
+
+function showGroup(idx){
+  const start = (idx * 3) % allQuestions.length;
+  const group = [
+    allQuestions[start % allQuestions.length],
+    allQuestions[(start+1) % allQuestions.length],
+    allQuestions[(start+2) % allQuestions.length],
+  ];
+
+  const existing = hintRow.querySelectorAll('.pill');
+  existing.forEach(p => p.classList.remove('visible'));
+  existing.forEach(p => p.classList.add('fading'));
+
+  setTimeout(() => {
+    hintRow.innerHTML = '';
+    group.forEach(q => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = q;
+      pill.onclick = () => fillHint(pill);
+      hintRow.appendChild(pill);
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        hintRow.querySelectorAll('.pill').forEach((p, i) => {
+          setTimeout(() => p.classList.add('visible'), i * 80);
+        });
+      });
+    });
+  }, existing.length ? 500 : 0);
+}
+
+function rotateHints(){
+  stopHints();
+  groupIdx = 0;
+  showGroup(groupIdx);
+  hintTimer = setInterval(() => {
+    groupIdx++;
+    showGroup(groupIdx);
+  }, 10000);
+}
+
+function stopHints(){
+  if(hintTimer){ clearInterval(hintTimer); hintTimer = null; }
+}
+
+rotateHints();
+
+function fillHint(el){
+  stopHints();
+  input.value = el.textContent;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  input.focus();
+}
+
+function show(id){document.getElementById(id).classList.add('active')}
+function hide(id){document.getElementById(id).classList.remove('active')}
+
+function reset(){
+  hide('result');hide('error');hide('loading');
+  document.getElementById('searchArea').style.display = '';
+  hero.classList.remove('compact');
+  input.value = '';
+  input.style.height = 'auto';
+  input.focus();
+  rotateHints();
+}
+
+function md(text){
+  let h = text
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm,'<li>$1. $2</li>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+  h = '<p>' + h + '</p>';
+  h = h.replace(/<p><li>/g,'<ul><li>').replace(/<\/li><\/p>/g,'</li></ul>');
+  return h;
+}
+
+async function askQuestion(){
+  const q = input.value.trim();
+  if(!q) return;
+  stopHints();
+  document.getElementById('searchArea').style.display = 'none';
+  hero.classList.add('compact');
+  hide('result');hide('error');show('loading');
+  document.getElementById('askBtn').disabled = true;
+  try{
+    const res = await fetch('/api/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q}),
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({detail:'Error'}));throw new Error(e.detail||'Failed');}
+    const data = await res.json();
+    hide('loading');
+    document.getElementById('answerBody').innerHTML = md(data.answer||'No answer.');
+    const cards = document.getElementById('expertCards');
+    cards.innerHTML = '';
+    if(data.experts && data.experts.length){
+      document.getElementById('expertsSection').style.display = '';
+      data.experts.forEach(ex=>{
+        const c = document.createElement('div');
+        c.className = 'expert-card';
+        c.innerHTML = `
+          <div class="expert-name">${esc(ex.name)}</div>
+          <div class="expert-quote">"${esc(ex.excerpt)}"</div>
+          `;
+        cards.appendChild(c);
+      });
+    } else {
+      document.getElementById('expertsSection').style.display = 'none';
+    }
+    show('result');
+  } catch(err){
+    hide('loading');
+    document.getElementById('errorMsg').textContent = err.message;
+    show('error');
+  } finally {
+    document.getElementById('askBtn').disabled = false;
+  }
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+</script>
+</body>
+</html>

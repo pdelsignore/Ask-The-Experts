@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask The Experts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#141822;
+  --bg-glass:rgba(255,255,255,.06);
+  --bg-glass-hover:rgba(255,255,255,.1);
+  --border-glass:rgba(255,255,255,.12);
+  --border-glass-bright:rgba(255,255,255,.2);
+  --text:#d8dce6;
+  --text-muted:#8891a4;
+  --text-dim:#5c6478;
+  --accent:#5ab4d1;
+  --accent-glow:rgba(90,180,209,.25);
+  --gold:#c9a84c;
+  --gold-glow:rgba(201,168,76,.3);
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Outfit',system-ui,sans-serif;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+.bg-layer{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:0;
+}
+.bg-gradient{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 20%,rgba(40,55,85,.6) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 80%,rgba(25,35,55,.5) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 15% 70%,rgba(30,45,65,.4) 0%,transparent 60%);
+}
+.orb{
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.05);
+  background:radial-gradient(circle,rgba(255,255,255,.03) 0%,transparent 70%);
+}
+.orb-1{width:320px;height:320px;top:-60px;left:-100px}
+.orb-2{width:200px;height:200px;bottom:10%;left:5%;border-color:rgba(255,255,255,.07)}
+.orb-3{width:140px;height:140px;top:20%;right:-40px;border-color:rgba(255,255,255,.04)}
+.hexagons{
+  position:absolute;
+  top:40px;
+  right:60px;
+  opacity:.12;
+}
+.hex{
+  stroke:rgba(255,255,255,.5);
+  fill:none;
+  stroke-width:1;
+}
+.lens-flare{
+  position:absolute;
+  top:45%;
+  left:30%;
+  width:400px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 30%,rgba(200,220,255,.15) 50%,rgba(255,255,255,.08) 70%,transparent);
+  transform:rotate(-2deg);
+}
+.star{
+  position:absolute;
+  bottom:60px;
+  right:80px;
+  color:rgba(255,255,255,.15);
+  font-size:28px;
+}
+
+.page{
+  position:relative;
+  z-index:1;
+  max-width:700px;
+  margin:0 auto;
+  padding:0 24px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.hero{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:120px;
+  padding-bottom:28px;
+  transition:padding .4s ease;
+}
+.hero.compact{
+  padding-top:48px;
+  padding-bottom:20px;
+}
+
+.gem-icon{
+  width:64px;
+  height:64px;
+  margin-bottom:28px;
+  position:relative;
+}
+.gem-icon svg{
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 0 12px var(--accent-glow));
+}
+
+h1{
+  font-family:var(--serif);
+  font-size:clamp(2.2rem,5vw,3.2rem);
+  font-weight:400;
+  color:var(--text);
+  text-align:center;
+  line-height:1.15;
+  letter-spacing:.01em;
+}
+h1 span{
+  position:relative;
+  display:inline-block;
+}
+h1 span::after{
+  content:'';
+  position:absolute;
+  left:-4px;right:-4px;
+  bottom:-4px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  border-radius:2px;
+}
+.subtitle{
+  margin-top:18px;
+  font-size:.85rem;
+  color:var(--text-muted);
+  text-align:center;
+  line-height:1.65;
+  max-width:500px;
+  font-weight:300;
+}
+.sourced{
+  margin-top:8px;
+  font-size:.78rem;
+  color:var(--text-dim);
+  text-align:center;
+  font-style:italic;
+  font-family:var(--serif);
+  font-weight:400;
+}
+
+.search-area{
+  width:100%;
+  margin-top:36px;
+}
+.glass-input{
+  width:100%;
+  background:var(--bg-glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-glass);
+  border-radius:16px;
+  padding:4px;
+  position:relative;
+  transition:border-color .3s,box-shadow .3s;
+}
+.glass-input::before{
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:17px;
+  border:1px solid transparent;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 50%,rgba(255,255,255,.04)) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.glass-input:focus-within{
+  border-color:var(--border-glass-bright);
+  box-shadow:0 0 24px rgba(90,180,209,.08),0 4px 20px rgba(0,0,0,.3);
+}
+.input-top{display:flex;align-items:flex-start}
+.search-input{
+  flex:1;
+  padding:16px 18px 10px;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:.95rem;
+  font-weight:300;
+  resize:none;
+  min-height:48px;
+  max-height:160px;
+  line-height:1.5;
+}
+.search-input::placeholder{color:var(--text-dim)}
+.input-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 6px 6px 14px;
+}
+.input-hint{
+  font-size:.72rem;
+  color:var(--text-dim);
+  font-weight:300;
+}
+.send-btn{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#b08e3a);
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .15s,box-shadow .2s;
+  box-shadow:0 0 12px var(--gold-glow);
+  flex-shrink:0;
+}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 0 20px var(--gold-glow)}
+.send-btn:active{transform:scale(.95)}
+.send-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.send-btn svg{width:16px;height:16px;color:var(--bg)}
+
+.hint-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-top:28px;
+  min-height:40px;
+}
+.hint-row .pill{
+  display:inline-flex;
+  align-items:center;
+  padding:8px 18px;
+  background:var(--bg-glass);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border-glass);
+  border-radius:24px;
+  font-family:var(--sans);
+  font-size:.78rem;
+  font-weight:300;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all .3s;
+  opacity:0;
+  transform:translateY(6px);
+}
+.hint-row .pill.visible{opacity:1;transform:translateY(0)}
+.hint-row .pill.fading{opacity:0;transform:translateY(-6px)}
+.hint-row .pill:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  background:rgba(90,180,209,.08);
+  box-shadow:0 0 14px rgba(90,180,209,.1);
+}
+
+.loading{
+  display:none;
+  width:100%;
+  text-align:center;
+  padding:52px 0;
+}
+.loading.active{display:block}
+.loading-ring{
+  width:36px;height:36px;
+  border:2px solid var(--border-glass);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin .9s linear infinite;
+  margin:0 auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{
+  margin-top:14px;
+  font-size:.82rem;
+  color:var(--text-dim);
+  font-weight:300;
+}
+
+.error{display:none;width:100%;text-align:center;padding:40px 0}
+.error.active{display:block}
+.error-msg{color:#d15a5a;font-size:.85rem;margin-bottom:14px}
+
+.result{
+  display:none;
+  width:100%;
+  animation:riseIn .5s ease;
+}
+.result.active{display:block}
+@keyframes riseIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.answer-card{
+  background:var(--bg-glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-glass);
+  border-radius:18px;
+  padding:28px 28px 24px;
+  margin-bottom:20px;
+  position:relative;
+}
+.answer-card::before{
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:19px;
+  border:1px solid transparent;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 60%) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.section-label{
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--accent);
+  font-weight:400;
+  margin-bottom:14px;
+}
+.answer-body{
+  font-size:1rem;
+  line-height:1.85;
+  color:var(--text);
+  font-weight:300;
+}
+.answer-body strong{font-weight:500;color:var(--accent)}
+.answer-body em{font-style:italic;font-family:var(--serif);font-size:1.02em}
+.answer-body p{margin-bottom:12px}
+.answer-body ul,.answer-body ol{margin:10px 0 12px 18px}
+.answer-body li{margin-bottom:5px}
+.answer-body blockquote{
+  border-left:2px solid var(--accent);
+  padding:10px 16px;
+  margin:14px 0;
+  background:rgba(90,180,209,.05);
+  border-radius:0 10px 10px 0;
+  font-style:italic;
+  font-family:var(--serif);
+  color:var(--text-muted);
+}
+
+.experts-label{
+  font-size:.68rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--accent);
+  font-weight:400;
+  margin-bottom:12px;
+  padding-left:4px;
+}
+.expert-cards{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.expert-card{
+  background:var(--bg-glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border-glass);
+  border-radius:14px;
+  padding:18px 22px;
+  transition:border-color .25s,box-shadow .25s;
+  animation:riseIn .5s ease backwards;
+}
+.expert-card:nth-child(1){animation-delay:.06s}
+.expert-card:nth-child(2){animation-delay:.12s}
+.expert-card:nth-child(3){animation-delay:.18s}
+.expert-card:nth-child(4){animation-delay:.24s}
+.expert-card:nth-child(5){animation-delay:.3s}
+.expert-card:hover{
+  border-color:rgba(90,180,209,.3);
+  box-shadow:0 0 18px rgba(90,180,209,.08);
+}
+.expert-name{
+  font-family:var(--serif);
+  font-size:1rem;
+  font-weight:500;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.expert-quote{
+  font-size:1.125rem;
+  color:var(--text-muted);
+  line-height:1.7;
+  font-style:italic;
+  font-family:var(--serif);
+  font-weight:400;
+}
+
+.new-question{text-align:center;margin-bottom:64px}
+.new-question button{
+  padding:9px 24px;
+  background:var(--bg-glass);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border-glass);
+  border-radius:24px;
+  font-family:var(--sans);
+  font-size:.8rem;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:all .25s;
+  font-weight:300;
+}
+.new-question button:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  box-shadow:0 0 14px rgba(90,180,209,.1);
+}
+
+@media(max-width:600px){
+  .hero{padding-top:80px}
+  .hero.compact{padding-top:32px}
+  .answer-card{padding:20px 18px}
+  .expert-card{padding:14px 16px}
+  .hexagons{display:none}
+  .star{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-gradient"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <svg class="hexagons" width="160" height="140" viewBox="0 0 160 140">
+    <polygon class="hex" points="80,5 110,22 110,58 80,75 50,58 50,22" opacity=".6"/>
+    <polygon class="hex" points="120,35 150,52 150,88 120,105 90,88 90,52" opacity=".3"/>
+    <polygon class="hex" points="60,65 90,82 90,118 60,135 30,118 30,82" opacity=".15"/>
+  </svg>
+  <div class="lens-flare"></div>
+</div>
+
+<div class="page">
+  <div class="hero" id="hero">
+    <div class="gem-icon">
+      <svg viewBox="0 0 64 64" fill="none">
+        <polygon points="32,6 52,20 48,46 32,58 16,46 12,20" stroke="rgba(90,180,209,.5)" stroke-width="1" fill="rgba(90,180,209,.06)"/>
+        <polygon points="32,14 44,24 42,42 32,50 22,42 20,24" stroke="rgba(201,168,76,.6)" stroke-width="1" fill="rgba(201,168,76,.08)"/>
+        <line x1="32" y1="6" x2="32" y2="14" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <line x1="52" y1="20" x2="44" y2="24" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <line x1="12" y1="20" x2="20" y2="24" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <line x1="48" y1="46" x2="42" y2="42" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <line x1="16" y1="46" x2="22" y2="42" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <line x1="32" y1="58" x2="32" y2="50" stroke="rgba(255,255,255,.15)" stroke-width=".5"/>
+        <circle cx="32" cy="32" r="4" fill="rgba(201,168,76,.35)" stroke="rgba(201,168,76,.6)" stroke-width=".5"/>
+      </svg>
+    </div>
+    <h1>Ask The <span>Experts</span></h1>
+    <p class="subtitle">High-profile experts, founders, and leaders primarily from the technology and startup industry, with a focus on product management, growth, and career development.</p>
+  </div>
+
+  <div class="search-area" id="searchArea">
+    <div class="glass-input">
+      <div class="input-top">
+        <textarea class="search-input" id="questionInput" placeholder="Ask a question..." rows="1"></textarea>
+      </div>
+      <div class="input-bottom">
+        <span class="input-hint">Sourced by Lenny's Podcast</span>
+        <button class="send-btn" id="askBtn" onclick="askQuestion()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hint-row" id="hintRow"></div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="loading-ring"></div>
+    <div class="loading-text">Consulting the experts...</div>
+  </div>
+
+  <div class="error" id="error">
+    <div class="error-msg" id="errorMsg"></div>
+    <button class="pill" onclick="reset()" style="padding:8px 18px;background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:24px;color:var(--text-muted);cursor:pointer;font-family:var(--sans);font-size:.8rem">Try again</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="answer-card">
+      <div class="section-label">Expert Answer</div>
+      <div class="answer-body" id="answerBody"></div>
+    </div>
+    <div id="expertsSection">
+      <div class="experts-label">Sources</div>
+      <div class="expert-cards" id="expertCards"></div>
+    </div>
+    <div class="new-question">
+      <button onclick="reset()">Ask another question</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('questionInput');
+const hero = document.getElementById('hero');
+
+input.addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+});
+input.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey){e.preventDefault();askQuestion();}
+});
+
+const allQuestions = [
+  'How should I prioritize features?',
+  'What makes a great product manager?',
+  'How do you find product-market fit?',
+  'What\'s the best way to run experiments?',
+  'How do I grow as a product leader?',
+  'What\'s the secret to a great pricing strategy?',
+  'How do you build a strong product culture?',
+  'When should you pivot vs persevere?',
+  'How do top PMs make decisions with incomplete data?',
+];
+const hintRow = document.getElementById('hintRow');
+let groupIdx = 0;
+let hintTimer = null;
+
+function showGroup(idx){
+  const start = (idx * 3) % allQuestions.length;
+  const group = [
+    allQuestions[start % allQuestions.length],
+    allQuestions[(start+1) % allQuestions.length],
+    allQuestions[(start+2) % allQuestions.length],
+  ];
+  const existing = hintRow.querySelectorAll('.pill');
+  existing.forEach(p => p.classList.remove('visible'));
+  existing.forEach(p => p.classList.add('fading'));
+  setTimeout(() => {
+    hintRow.innerHTML = '';
+    group.forEach(q => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = q;
+      pill.onclick = () => fillHint(pill);
+      hintRow.appendChild(pill);
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const pills = [...hintRow.querySelectorAll('.pill')];
+        const shuffled = pills.sort(() => Math.random() - .5);
+        shuffled.forEach((p, i) => {
+          setTimeout(() => p.classList.add('visible'), i * 400 + Math.random() * 300);
+        });
+      });
+    });
+  }, existing.length ? 500 : 0);
+}
+
+function rotateHints(){
+  stopHints();
+  groupIdx = 0;
+  showGroup(groupIdx);
+  hintTimer = setInterval(() => {
+    groupIdx++;
+    showGroup(groupIdx);
+  }, 10000);
+}
+
+function stopHints(){
+  if(hintTimer){ clearInterval(hintTimer); hintTimer = null; }
+}
+
+rotateHints();
+
+function fillHint(el){
+  stopHints();
+  input.value = el.textContent;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  input.focus();
+}
+
+function show(id){document.getElementById(id).classList.add('active')}
+function hide(id){document.getElementById(id).classList.remove('active')}
+
+function reset(){
+  hide('result');hide('error');hide('loading');
+  document.getElementById('searchArea').style.display = '';
+  hero.classList.remove('compact');
+  input.value = '';
+  input.style.height = 'auto';
+  input.focus();
+  rotateHints();
+}
+
+function md(text){
+  let h = text
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm,'<li>$1. $2</li>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+  h = '<p>' + h + '</p>';
+  h = h.replace(/<p><li>/g,'<ul><li>').replace(/<\/li><\/p>/g,'</li></ul>');
+  return h;
+}
+
+async function askQuestion(){
+  const q = input.value.trim();
+  if(!q) return;
+  stopHints();
+  document.getElementById('searchArea').style.display = 'none';
+  hero.classList.add('compact');
+  hide('result');hide('error');show('loading');
+  document.getElementById('askBtn').disabled = true;
+  try{
+    const res = await fetch('/api/ask',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q}),
+    });
+    if(!res.ok){const e=await res.json().catch(()=>({detail:'Error'}));throw new Error(e.detail||'Failed');}
+    const data = await res.json();
+    hide('loading');
+    document.getElementById('answerBody').innerHTML = md(data.answer||'No answer.');
+    const cards = document.getElementById('expertCards');
+    cards.innerHTML = '';
+    if(data.experts && data.experts.length){
+      document.getElementById('expertsSection').style.display = '';
+      data.experts.forEach(ex=>{
+        const c = document.createElement('div');
+        c.className = 'expert-card';
+        c.innerHTML = `
+          <div class="expert-name">${esc(ex.name)}</div>
+          <div class="expert-quote">"${esc(ex.excerpt)}"</div>`;
+        cards.appendChild(c);
+      });
+    } else {
+      document.getElementById('expertsSection').style.display = 'none';
+    }
+    show('result');
+  } catch(err){
+    hide('loading');
+    document.getElementById('errorMsg').textContent = err.message;
+    show('error');
+  } finally {
+    document.getElementById('askBtn').disabled = false;
+  }
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+</script>
+</body>
+</html>
